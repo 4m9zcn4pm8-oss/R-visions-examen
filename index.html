@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATM — Révisions Physiothérapie</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d2e;
+    --surface2: #252840;
+    --accent: #6c63ff;
+    --accent2: #48c9b0;
+    --accent3: #f39c12;
+    --danger: #e74c3c;
+    --success: #2ecc71;
+    --text: #e8eaf6;
+    --muted: #8892b0;
+    --border: #2d3154;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+  /* ── HUB ── */
+  #hub { display: flex; flex-direction: column; align-items: center; padding: 40px 20px; min-height: 100vh; }
+  .hub-header { text-align: center; margin-bottom: 48px; }
+  .hub-header h1 { font-size: 2.2rem; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hub-header p { color: var(--muted); margin-top: 8px; font-size: 1rem; }
+  .progress-bar-wrap { width: 100%; max-width: 500px; margin: 16px auto 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .progress-track { background: var(--border); border-radius: 20px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 20px; transition: width 0.5s ease; }
+
+  .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; max-width: 900px; }
+  .module-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; cursor: pointer; transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; }
+  .module-card:hover { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 8px 30px rgba(108,99,255,0.2); }
+  .module-card .icon { font-size: 2rem; margin-bottom: 12px; }
+  .module-card h2 { font-size: 1.1rem; margin-bottom: 6px; }
+  .module-card p { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+  .module-card .level-badge { position: absolute; top: 14px; right: 14px; font-size: 0.7rem; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-easy { background: rgba(46,204,113,0.15); color: var(--success); }
+  .badge-medium { background: rgba(243,156,18,0.15); color: var(--accent3); }
+  .badge-hard { background: rgba(231,76,60,0.15); color: var(--danger); }
+  .card-progress { margin-top: 14px; }
+  .card-progress .mini-bar { background: var(--border); border-radius: 10px; height: 4px; overflow: hidden; margin-top: 4px; }
+  .card-progress .mini-fill { height: 100%; background: var(--accent2); border-radius: 10px; transition: width 0.4s; }
+  .card-progress span { font-size: 0.72rem; color: var(--muted); }
+
+  /* ── EXERCISE SCREEN ── */
+  #exercise-screen { display: none; flex-direction: column; min-height: 100vh; padding: 0; }
+  .ex-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; gap: 16px; }
+  .ex-header .back-btn { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 0.85rem; transition: border-color 0.2s; }
+  .ex-header .back-btn:hover { border-color: var(--accent); }
+  .ex-header h2 { font-size: 1rem; flex: 1; }
+  .ex-header .streak { font-size: 0.8rem; color: var(--accent3); }
+  .ex-body { flex: 1; padding: 32px 20px; display: flex; flex-direction: column; align-items: center; }
+  .question-wrap { width: 100%; max-width: 680px; }
+  .q-type-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); margin-bottom: 10px; }
+  .q-number { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+  .q-text { font-size: 1.15rem; line-height: 1.6; margin-bottom: 28px; }
+  .q-context { background: var(--surface2); border-left: 3px solid var(--accent); border-radius: 6px; padding: 12px 16px; margin-bottom: 20px; font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+
+  /* MCQ */
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 14px 20px; text-align: left; cursor: pointer; font-size: 0.95rem; transition: all 0.15s; line-height: 1.4; }
+  .option-btn:hover:not(:disabled) { border-color: var(--accent); background: rgba(108,99,255,0.1); }
+  .option-btn.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); }
+  .option-btn.correct { border-color: var(--success); background: rgba(46,204,113,0.15); color: var(--success); }
+  .option-btn.wrong { border-color: var(--danger); background: rgba(231,76,60,0.1); color: var(--danger); }
+  .option-btn:disabled { cursor: default; }
+
+  /* True/False */
+  .tf-wrap { display: flex; gap: 20px; justify-content: center; }
+  .tf-btn { flex: 1; max-width: 200px; padding: 20px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface2); cursor: pointer; color: var(--text); font-size: 1.1rem; font-weight: 600; transition: all 0.15s; }
+  .tf-btn:hover:not(:disabled) { transform: scale(1.04); }
+  .tf-btn.vrai:hover:not(:disabled), .tf-btn.vrai.selected { border-color: var(--success); background: rgba(46,204,113,0.1); }
+  .tf-btn.faux:hover:not(:disabled), .tf-btn.faux.selected { border-color: var(--danger); background: rgba(231,76,60,0.1); }
+  .tf-btn.correct { border-color: var(--success); background: rgba(46,204,113,0.15); color: var(--success); }
+  .tf-btn.wrong { border-color: var(--danger); background: rgba(231,76,60,0.1); color: var(--danger); }
+
+  /* Matching */
+  .match-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 10px; }
+  .match-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; user-select: none; }
+  .match-item.left-item { border-left: 3px solid var(--accent); }
+  .match-item.right-item { border-right: 3px solid var(--accent2); }
+  .match-item.selected { border-color: var(--accent3); background: rgba(243,156,18,0.1); }
+  .match-item.matched-ok { border-color: var(--success); background: rgba(46,204,113,0.1); color: var(--success); pointer-events: none; }
+  .match-item.matched-fail { border-color: var(--danger); background: rgba(231,76,60,0.1); color: var(--danger); }
+  .match-item.disabled { pointer-events: none; }
+
+  /* Fill blank */
+  .blank-sentence { font-size: 1.1rem; line-height: 2; margin-bottom: 20px; }
+  .blank-input { background: var(--surface2); border: 2px solid var(--accent); border-radius: 6px; padding: 4px 10px; color: var(--text); font-size: 1rem; width: 180px; outline: none; transition: border-color 0.2s; }
+  .blank-input:focus { border-color: var(--accent2); }
+  .blank-input.correct-input { border-color: var(--success); background: rgba(46,204,113,0.1); }
+  .blank-input.wrong-input { border-color: var(--danger); background: rgba(231,76,60,0.1); }
+
+  /* Feedback */
+  .feedback-box { margin-top: 24px; padding: 16px 20px; border-radius: 10px; font-size: 0.95rem; line-height: 1.6; display: none; }
+  .feedback-box.correct { background: rgba(46,204,113,0.12); border: 1px solid rgba(46,204,113,0.3); color: #a8f0d1; }
+  .feedback-box.incorrect { background: rgba(231,76,60,0.1); border: 1px solid rgba(231,76,60,0.3); color: #f1a8a2; }
+  .feedback-box .fb-title { font-weight: 700; margin-bottom: 6px; }
+  .feedback-box .explanation { margin-top: 6px; font-size: 0.88rem; opacity: 0.85; }
+
+  .next-btn { margin-top: 24px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: white; border-radius: 10px; padding: 13px 36px; font-size: 1rem; cursor: pointer; font-weight: 600; display: none; transition: opacity 0.2s, transform 0.15s; }
+  .next-btn:hover { opacity: 0.9; transform: scale(1.02); }
+
+  /* Results */
+  #results-screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 40px 20px; text-align: center; }
+  .results-icon { font-size: 4rem; margin-bottom: 20px; }
+  .results-title { font-size: 1.8rem; margin-bottom: 10px; }
+  .results-sub { color: var(--muted); font-size: 1rem; margin-bottom: 32px; max-width: 500px; line-height: 1.6; }
+  .results-stats { display: flex; gap: 24px; justify-content: center; margin-bottom: 32px; flex-wrap: wrap; }
+  .stat-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 24px; }
+  .stat-chip .val { font-size: 2rem; font-weight: 700; }
+  .stat-chip .lbl { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .weak-points { background: var(--surface2); border-radius: var(--radius); padding: 20px 24px; max-width: 500px; width: 100%; text-align: left; margin-bottom: 24px; }
+  .weak-points h3 { font-size: 0.9rem; color: var(--accent3); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+  .weak-point-item { font-size: 0.88rem; color: var(--muted); padding: 6px 0; border-bottom: 1px solid var(--border); line-height: 1.4; }
+  .weak-point-item:last-child { border-bottom: none; }
+  .results-actions { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; color: white; border-radius: 10px; padding: 12px 28px; font-size: 0.95rem; cursor: pointer; font-weight: 600; transition: opacity 0.2s; }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-outline { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 12px 28px; font-size: 0.95rem; cursor: pointer; transition: border-color 0.2s; }
+  .btn-outline:hover { border-color: var(--accent); }
+
+  @media (max-width: 480px) {
+    .match-wrap { grid-template-columns: 1fr; }
+    .hub-header h1 { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HUB ═══════════════════ -->
+<div id="hub">
+  <div class="hub-header">
+    <h1>🦷 ATM — Révisions</h1>
+    <p>Articulation Temporo-Mandibulaire · Physiothérapie</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Progression globale</span>
+        <span id="global-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="global-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="module-grid" id="module-grid"></div>
+</div>
+
+<!-- ═══════════════════ EXERCISE ═══════════════════ -->
+<div id="exercise-screen">
+  <div class="ex-header">
+    <button class="back-btn" onclick="goHub()">← Hub</button>
+    <h2 id="ex-title">Exercice</h2>
+    <span class="streak" id="streak-display"></span>
+  </div>
+  <div class="ex-body">
+    <div class="question-wrap" id="question-wrap"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════ RESULTS ═══════════════════ -->
+<div id="results-screen">
+  <div class="results-icon" id="res-icon">🎯</div>
+  <div class="results-title" id="res-title"></div>
+  <div class="results-sub" id="res-sub"></div>
+  <div class="results-stats" id="res-stats"></div>
+  <div class="weak-points" id="res-weak" style="display:none">
+    <h3>📌 Points à renforcer</h3>
+    <div id="res-weak-list"></div>
+  </div>
+  <div class="results-actions" id="res-actions"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// DATA — cours ATM complet
+// ══════════════════════════════════════════════════════════════
+const MODULES = [
+  {
+    id: 'anatomy',
+    icon: '🦴',
+    title: 'Anatomie de l\'ATM',
+    desc: 'Os, surfaces articulaires, disque, capsule',
+    color: '#6c63ff',
+  },
+  {
+    id: 'muscles',
+    icon: '💪',
+    title: 'Muscles de l\'ATM',
+    desc: 'Temporal, masséter, ptérygoïdiens, supra/infrahyoïdiens',
+    color: '#48c9b0',
+  },
+  {
+    id: 'hyoid',
+    icon: '🔗',
+    title: 'Os Hyoïde',
+    desc: 'Structure, rôle, relations musculaires',
+    color: '#f39c12',
+  },
+  {
+    id: 'movements',
+    icon: '↔️',
+    title: 'Mouvements de l\'ATM',
+    desc: 'Ouverture, protrusion, diduction — muscles moteurs',
+    color: '#e74c3c',
+  },
+  {
+    id: 'biomech',
+    icon: '⚙️',
+    title: 'Biomécanique',
+    desc: 'Cinématique condyle-disque, relations cervicales',
+    color: '#9b59b6',
+  },
+  {
+    id: 'imaging',
+    icon: '📷',
+    title: 'Imagerie ATM',
+    desc: 'Radio, IRM — normal vs pathologique',
+    color: '#1abc9c',
+  },
+  {
+    id: 'mixed',
+    icon: '🎲',
+    title: 'Mix adaptatif',
+    desc: 'Questions variées sur tout le cours, niveau ajusté',
+    color: '#e67e22',
+  },
+];
+
+// ══════════════════════════════════════════════════════════════
+// QUESTION BANK
+// ══════════════════════════════════════════════════════════════
+const QUESTIONS = {
+  anatomy: [
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'surfaces articulaires',
+      q: 'Quelle est la particularité du revêtement des surfaces articulaires de l\'ATM ?',
+      options: [
+        'Cartilage hyalin comme toutes les articulations',
+        'Tissu fibreux dense, conférant une grande résistance à la friction',
+        'Tissu osseux cortical recouvert de liquide synovial',
+        'Cartilage élastique permettant la déformation',
+      ],
+      answer: 1,
+      explanation: 'Contrairement aux autres articulations, l\'ATM est recouverte de tissu fibreux dense (et non de cartilage hyalin), ce qui lui confère une grande résistance à la friction lors de ses mouvements fréquents.',
+    },
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'type d\'articulation',
+      q: 'L\'ATM est qualifiée de double condylienne. Quel rôle joue le disque articulaire dans sa classification fonctionnelle ?',
+      options: [
+        'Il la rend équivalente à une articulatio plana',
+        'Il lui fait fonctionner comme une énarthrose',
+        'Il permet uniquement la rotation pure',
+        'Il supprime tout mouvement de translation',
+      ],
+      answer: 1,
+      explanation: 'L\'ATM est GINGLIMO-ARTHRODIALE (rotation + translation). Grâce au disque biconcave, elle fonctionne comme une énarthrose malgré ses deux surfaces convexes.',
+    },
+    {
+      type: 'tf',
+      diff: 1,
+      topic: 'fréquence',
+      q: 'L\'ATM est l\'articulation la plus utilisée de l\'organisme, effectuant 4 à 5 mouvements par seconde lors de la parole.',
+      answer: true,
+      explanation: 'Vrai. L\'ATM se mobilise 4-5 fois/seconde à la parole et 2-3 fois/seconde à la mastication, en faisant l\'articulation la plus sollicitée.',
+    },
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'composants articulaires',
+      q: 'Quelles sont les surfaces articulaires de l\'ATM ?',
+      options: [
+        'Cavité glénoïde concave + Condyle mandibulaire convexe',
+        'Cavité glénoïde convexe + Condyle mandibulaire concave',
+        'Deux surfaces plates recouvertes de cartilage hyalin',
+        'Tête humérale + cavité cotyloïde',
+      ],
+      answer: 0,
+      explanation: 'La cavité glénoïde est concave et le condyle mandibulaire est convexe. Le disque biconcave s\'interpose pour stabiliser les deux surfaces.',
+    },
+    {
+      type: 'fill',
+      diff: 2,
+      topic: 'tête & équilibre',
+      q: 'Complète : La tête est en équilibre quand les yeux regardent ___________. Dans cette position, le plan masticateur et le plan auriculonasal sont ___________.',
+      blanks: ['horizontalement', 'horizontaux'],
+      explanation: 'En position d\'équilibre neutre, les yeux sont horizontaux, et les plans masticateur et auriculonasal sont eux aussi horizontaux.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'équilibre tête',
+      q: 'Le point d\'appui du bras de levier (palanca de interapoyo) formé par la tête se situe :',
+      options: [
+        'Dans les condyles occipitaux',
+        'Dans l\'articulation C1-C2',
+        'Dans les apophyses mastoïdes',
+        'Dans le disque intervertébral C0-C1',
+      ],
+      answer: 0,
+      explanation: 'Les condyles occipitaux forment le point d\'appui. La résistance = poids de la tête, la puissance = muscles de la nuque.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'crâne & face',
+      q: 'Quelle est la seule structure osseuse mobile de la tête ?',
+      options: [
+        'L\'os frontal via les sutures coronales',
+        'Le maxillaire inférieur (mandibule) via l\'ATM',
+        'L\'os temporal via l\'ATM',
+        'L\'os sphénoïde via les synchondroses',
+      ],
+      answer: 1,
+      explanation: 'Le crâne est composé d\'os plats réunis par des sutures à peine mobiles. Seul le maxillaire inférieur est mobile, via l\'ATM.',
+    },
+  ],
+
+  muscles: [
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'temporal',
+      q: 'Quelle partie du muscle temporal est responsable de la rétropulsion mandibulaire ?',
+      options: [
+        'Partie antérieure uniquement',
+        'Parties médiane et postérieure',
+        'Partie antérieure et profonde',
+        'Toutes les parties de façon égale',
+      ],
+      answer: 1,
+      explanation: 'Temporal ant. = élévation + protrusion. Temporal moyen et post. = élévation + rétrusion + latérotrusion. La rétrusion est donc assurée par les portions moyenne et postérieure.',
+    },
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'masséter',
+      q: 'Quelle portion du masséter assure la protrusion mandibulaire ?',
+      options: [
+        'Portion profonde',
+        'Portion superficielle',
+        'Les deux portions de façon égale',
+        'Aucune — le masséter n\'effectue pas de protrusion',
+      ],
+      answer: 1,
+      explanation: 'Masséter superficiel = élévation + protrusion + médiotrusion. Masséter profond = élévation + rétrusion + latérotrusion.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'ptérygoïdiens',
+      q: 'Quel chef du ptérygoïdien latéral stabilise le disque condylien ?',
+      options: [
+        'Chef inférieur',
+        'Chef supérieur',
+        'Les deux chefs ensemble',
+        'Le ptérygoïdien médial, pas le latéral',
+      ],
+      answer: 1,
+      explanation: 'Ptérygoïdien latéral supérieur = stabilise le disque condylien + latérotrusion ipsilatérale. Ptérygoïdien latéral inférieur = descente + protrusion + médiotrusion.',
+    },
+    {
+      type: 'matching',
+      diff: 2,
+      topic: 'actions musculaires',
+      q: 'Associe chaque muscle à son action principale :',
+      pairs: [
+        { left: 'Ptérygoïdien médial', right: 'Élévation + protrusion + médiotrusion' },
+        { left: 'Temporal antérieur', right: 'Élévation + protrusion' },
+        { left: 'Masséter profond', right: 'Élévation + rétrusion + latérotrusion' },
+        { left: 'Ptérygoïdien lat. inf.', right: 'Descente + protrusion + médiotrusion' },
+      ],
+    },
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'suprahyoïdiens',
+      q: 'Lors de l\'ouverture de la bouche, comment les muscles suprahyoïdiens participent-ils ?',
+      options: [
+        'Ils élèvent la mandibule directement',
+        'Ils stabilisent l\'hyoïde conjointement aux infrahyoïdiens pour permettre l\'abaissement',
+        'Ils ferment la bouche en association avec le masséter',
+        'Ils protrudent la mandibule sans intervenir sur l\'hyoïde',
+      ],
+      answer: 1,
+      explanation: 'L\'ouverture = activation des MM infrahyoïdiens (pour stabiliser l\'hyoïde) + contraction des MM suprahyoïdiens. En ouverture forcée, la contraction suprahyoïdienne est maximale.',
+    },
+    {
+      type: 'tf',
+      diff: 1,
+      topic: 'infrahyoïdiens',
+      q: 'Les muscles infrahyoïdiens comprennent le muscle omohyoïde, le sternocléido-hyoïdien, le sternothyroïdien et le thyrohyoïde.',
+      answer: true,
+      explanation: 'Vrai. Ces 4 muscles forment le groupe infrahyoïdien. Ils s\'insèrent sur le bord inférieur de l\'os hyoïde.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'suprahyoïdiens',
+      q: 'Quels muscles suprahyoïdiens connaît-on ?',
+      options: [
+        'Digastrique ant. et post., stylohyoïdien, mylohyoïde',
+        'Sternohyoïdien, omohyoïde, thyrohyoïde',
+        'Masséter, temporal, ptérygoïdien médial',
+        'Génio-hyoïdien, scalène ant., digastrique post.',
+      ],
+      answer: 0,
+      explanation: 'Les 4 muscles suprahyoïdiens sont : A-Digastrique ant., B-Digastrique post., C-Stylohyoïdien, D-Mylohyoïde.',
+    },
+  ],
+
+  hyoid: [
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'localisation',
+      q: 'Devant quel corps vertébral se situe l\'os hyoïde ?',
+      options: ['C1', 'C2', 'C3', 'C4'],
+      answer: 2,
+      explanation: 'L\'os hyoïde est situé devant le corps vertébral de C3, directement lié à l\'activité de l\'ATM.',
+    },
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'forme',
+      q: 'Quelle est la forme de l\'os hyoïde et quelles sont ses proéminences ?',
+      options: [
+        'Forme de S, avec 2 apophyses supérieures et 2 inférieures',
+        'Forme de U, avec 2 astes majeures (postérieures) et 2 astes mineures (antéro-supérieures)',
+        'Forme ronde avec 4 tubercules symétriques',
+        'Forme de V avec 2 cornes latérales seulement',
+      ],
+      answer: 1,
+      explanation: 'L\'hyoïde est en U avec : ASTES MAJEURES (bornes postérieures) et ASTES MINEURES (proéminences antéro-supérieures) servant d\'insertion aux MM suprahyoïdiens.',
+    },
+    {
+      type: 'tf',
+      diff: 1,
+      topic: 'rôle',
+      q: 'L\'os hyoïde est surnommé "l\'os pilote du corps" en raison de son rôle dans l\'alignement du cou et de la tête sur la ligne de gravité.',
+      answer: true,
+      explanation: 'Vrai. Les dysfonctionnements dans les relations musculaires de l\'hyoïde provoquent des désalignements compensés dans l\'axe postérieur de la colonne.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'fonctions hyoïdiens',
+      q: 'Les muscles hyoïdiens servent de frein à :',
+      options: [
+        'La flexion cervicale et la rotation homolatérale',
+        'L\'extension de la tête sur le cou (mâchoire fermée) et partiellement à l\'inclinaison/rotation controlatérale',
+        'La protrusion mandibulaire uniquement',
+        'La déglutition et la phonation uniquement',
+      ],
+      answer: 1,
+      explanation: 'En général, les MM hyoïdiens freinent l\'extension tête/cou (mâchoire fermée) et partiellement l\'inclinaison et rotation cervicale controlatérale en position d\'extension.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'MM suprahyoïdiens rôle secondaire',
+      q: 'En dehors de l\'abaissement de la mâchoire, quelle est la fonction secondaire des muscles suprahyoïdiens ?',
+      options: [
+        'Extenseurs de la tête sur le cou',
+        'Fléchisseurs secondaires de la tête sur le cou',
+        'Rotateurs homolatéraux du rachis cervical',
+        'Stabilisateurs de la cage thoracique',
+      ],
+      answer: 1,
+      explanation: 'Les MM suprahyoïdiens sont abaisseurs de la mâchoire inférieure ET fléchisseurs secondaires de la tête sur le cou.',
+    },
+  ],
+
+  movements: [
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'ouverture-fermeture',
+      q: 'Quels muscles assurent la descente (ouverture) de la mâchoire ?',
+      options: [
+        'Masséters + Temporaux + Ptérygoïdien médial',
+        'Supra et infrahyoïdiens + Ptérygoïdien latéral inférieur',
+        'Temporal antérieur + Ptérygoïdien médial',
+        'Masséter superficiel + Digastrique',
+      ],
+      answer: 1,
+      explanation: 'Descente : Supra et infrahyoïdiens + Ptérygoïdien latéral inférieur. Élévation : Masséters + Temporaux + Ptérygoïdien médial.',
+    },
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'protrusion-rétrusion',
+      q: 'Quels muscles assurent la protrusion mandibulaire ?',
+      options: [
+        'Temporal moyen et postérieur + Masséter profond',
+        'Ptérygoïdiens + Temporal antérieur + Masséters',
+        'Ptérygoïdien latéral supérieur + Digastrique',
+        'Infrahyoïdiens seulement',
+      ],
+      answer: 1,
+      explanation: 'Protrusion : Ptérygoïdiens + Temporal antérieur + Masséters. Rétrusion : Temporal moyen et post. + Masséter profond + Ptérygoïdien latéral supérieur + Digastrique.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'diduction',
+      q: 'Lors de la diduction, quel condyle reste fixe comme axe de rotation ?',
+      options: [
+        'Le condyle du côté vers lequel le menton se déplace (latérotrusion)',
+        'Le condyle controlatéral (médiotrusion)',
+        'Les deux condyles se déplacent simultanément',
+        'Le disque articulaire remplace le condyle comme axe',
+      ],
+      answer: 0,
+      explanation: 'Un condyle avance (côté médiotrusion) pendant que le condyle ipsilatéral reste fixe en tant qu\'axe de rotation (côté latérotrusion). C\'est ce qui permet au menton de dévier.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'diduction muscles',
+      q: 'Quels muscles produisent la latérotrusion (diduction ipsilatérale) ?',
+      options: [
+        'Ptérygoïdien lat. inférieur + Ptérygoïdien médial + Masséter superficiel',
+        'Ptérygoïdien lat. supérieur + Masséter profond + Temporal moyen et post.',
+        'Temporal antérieur + Ptérygoïdien médial bilatéral',
+        'Infrahyoïdiens + Masséter superficiel',
+      ],
+      answer: 1,
+      explanation: 'Latérotrusion (ipsilatérale) : Ptérygoïdien lat. supérieur + Masséter profond + Temporal moyen et post. Médiotrusion (controlatérale) : Ptérygoïdien lat. inf. + Ptérygoïdien médial + Masséter superficiel.',
+    },
+    {
+      type: 'tf',
+      diff: 1,
+      topic: 'diduction rôle',
+      q: 'La diduction a pour rôle de faire glisser les molaires inférieures sur les supérieures pour émietter les aliments.',
+      answer: true,
+      explanation: 'Vrai. C\'est le but fonctionnel de la latéralité : créer une friction entre molaires inférieures et supérieures pour émietter la nourriture.',
+    },
+    {
+      type: 'matching',
+      diff: 2,
+      topic: 'mouvements & muscles',
+      q: 'Associe chaque mouvement à son groupe musculaire moteur principal :',
+      pairs: [
+        { left: 'Élévation', right: 'Masséters + Temporaux + Ptéryg. médial' },
+        { left: 'Descente (ouverture)', right: 'Supra/Infrahyoïdiens + Ptéryg. lat. inf.' },
+        { left: 'Protrusion', right: 'Ptérygoïdiens + Temporal ant. + Masséters' },
+        { left: 'Rétrusion', right: 'Temporal moy/post. + Masséter prof. + Digastrique' },
+      ],
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'plan anatomique',
+      q: 'Dans quel plan se produisent l\'ouverture et la fermeture de la bouche ?',
+      options: ['Plan frontal', 'Plan sagittal', 'Plan horizontal', 'Plan oblique'],
+      answer: 1,
+      explanation: 'L\'ouverture/fermeture (descente/élévation de la mâchoire) se produisent dans le plan sagittal.',
+    },
+  ],
+
+  biomech: [
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'cinématique ouverture',
+      q: 'Lors de l\'ouverture de la bouche, jusqu\'où le condyle glisse-t-il vers l\'avant ?',
+      options: [
+        'Il reste dans la cavité glénoïde',
+        'Il se place sous la racine transversale de l\'arc zygomatique (≈1 cm)',
+        'Il atteint le tubercule articulaire temporal antérieur (>3 cm)',
+        'Il se déplace postérieurement vers le méat auditif',
+      ],
+      answer: 1,
+      explanation: 'A l\'ouverture, le condyle glisse vers l\'avant et se place sous la racine transversale de l\'arc zygomatique, environ 1 cm.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: '2 temps ouverture',
+      q: 'Quels sont les 2 temps du mouvement d\'ouverture ?',
+      options: [
+        '1: rotation pure du condyle ; 2: translation du disque',
+        '1: condyle et ménisque quittent la cavité glénoïde ensemble vers l\'avant ; 2: le ménisque s\'arrête et le condyle continue',
+        '1: translation condylienne postérieure ; 2: rotation condylienne antérieure',
+        '1: compression du disque ; 2: décompression avec glissement',
+      ],
+      answer: 1,
+      explanation: '1er temps : condyle ET ménisque abandonnent la cavité glénoïde avec déplacement antérieur. 2e temps : le ménisque s\'arrête, le condyle continue jusqu\'au rapprochement du bord antérieur du ménisque.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'protrusion cinématique',
+      q: 'Lors de la protrusion, où se placent les deux condyles ?',
+      options: [
+        'Ils restent dans la cavité glénoïde',
+        'Ils quittent la cavité glénoïde et se placent sous la racine transverse',
+        'Un condyle avance, l\'autre recule',
+        'Ils migrent vers la fosse ptérygoïdienne',
+      ],
+      answer: 1,
+      explanation: 'En protrusion, LES DEUX condyles quittent la cavité glénoïde et se placent sous la racine transverse. L\'arcade dentaire inférieure est alors ≈4-5 mm devant la supérieure.',
+    },
+    {
+      type: 'tf',
+      diff: 2,
+      topic: 'relation cervicale',
+      q: 'L\'extension cervicale entraîne une ouverture de la bouche par mécanisme biomécanique direct.',
+      answer: true,
+      explanation: 'Vrai. Il existe une relation étroite entre mobilité mandibulaire et rachis cervical. L\'extension cervicale entraîne l\'ouverture mandibulaire via les chaînes musculaires.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'ménisque',
+      q: 'Grâce à quoi le ménisque accompagne-t-il le condyle lors du mouvement d\'ouverture ?',
+      options: [
+        'Uniquement par adhérence au cartilage hyalin',
+        'Par ses attaches ligamentaires ET l\'insertion du ptérygoïdien externe',
+        'Uniquement par la pression du liquide synovial',
+        'Par le tonus du masséter superficiel',
+      ],
+      answer: 1,
+      explanation: 'Le ménisque accompagne le condyle grâce à : 1) ses attaches ligamentaires 2) l\'insertion du muscle ptérygoïdien externe (latéral).',
+    },
+    {
+      type: 'fill',
+      diff: 3,
+      topic: 'protrusion distance',
+      q: 'En protrusion complète, l\'arcade dentaire inférieure se situe environ ___ mm devant l\'arcade dentaire supérieure.',
+      blanks: ['4 à 5', '4-5', '4 ou 5'],
+      explanation: 'En protrusion maximale, les arcades sont à environ 4 à 5 mm l\'une de l\'autre.',
+    },
+  ],
+
+  imaging: [
+    {
+      type: 'mcq',
+      diff: 1,
+      topic: 'modalités',
+      q: 'Quelles modalités d\'imagerie sont utilisées pour l\'ATM ?',
+      options: [
+        'Échographie uniquement',
+        'Radiographie et IRM (Imagerie par Résonance Magnétique)',
+        'Scanner (TDM) et scintigraphie',
+        'Arthrographie et fluoroscopie',
+      ],
+      answer: 1,
+      explanation: 'Le cours présente la Radiographie et l\'IRM (RMN) pour l\'évaluation de l\'ATM, en normal et pathologique.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'IRM T1',
+      q: 'Sur une IRM T1 (bouche fermée), qu\'indique un glissement antérieur du disque ?',
+      options: [
+        'Une situation normale — le disque est toujours antérieur',
+        'Une pathologie — le disque n\'est pas dans sa position correcte entre condyle et cavité glénoïde',
+        'Une fracture condylienne',
+        'Une ankylose articulaire',
+      ],
+      answer: 1,
+      explanation: 'Sur IRM T1 bouche fermée, un glissement antérieur du disque est pathologique. Normalement, le disque est positionné entre le condyle et la cavité glénoïde.',
+    },
+    {
+      type: 'tf',
+      diff: 1,
+      topic: 'IRM utilité',
+      q: 'L\'IRM est la modalité de choix pour visualiser les structures ligamentaires et cartilagineuses de l\'ATM.',
+      answer: true,
+      explanation: 'Vrai. L\'IRM (RMN) est supérieure à la radiographie pour visualiser les tissus mous : disque, ligaments, synoviale.',
+    },
+    {
+      type: 'mcq',
+      diff: 2,
+      topic: 'application clinique',
+      q: 'Pourquoi l\'imagerie de l\'ATM est-elle importante en physiothérapie ?',
+      options: [
+        'Pour calculer la masse musculaire uniquement',
+        'Pour confirmer les hypothèses du RC, préciser le diagnostic et guider le traitement',
+        'Pour déterminer la posologie médicamenteuse',
+        'Pour exclure toute intervention manuelle',
+      ],
+      answer: 1,
+      explanation: 'L\'imagerie s\'intègre dans le raisonnement clinique (RC) : elle confirme les hypothèses formulées à l\'anamnèse, précise le diagnostic physiothérapeutique et guide le plan de traitement.',
+    },
+  ],
+};
+
+// Mixed pool
+QUESTIONS.mixed = [
+  ...QUESTIONS.anatomy.slice(0,2),
+  ...QUESTIONS.muscles.slice(0,2),
+  ...QUESTIONS.hyoid.slice(0,2),
+  ...QUESTIONS.movements.slice(0,2),
+  ...QUESTIONS.biomech.slice(0,2),
+  ...QUESTIONS.imaging.slice(0,2),
+];
+
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+let state = JSON.parse(localStorage.getItem('atm_state') || 'null') || {
+  scores: {},       // moduleId -> { correct, total, wrongTopics: [] }
+  streak: 0,
+  totalAnswered: 0,
+};
+
+function saveState() { localStorage.setItem('atm_state', JSON.stringify(state)); }
+
+let session = null; // current exercise session
+
+// ══════════════════════════════════════════════════════════════
+// HUB
+// ══════════════════════════════════════════════════════════════
+function renderHub() {
+  document.getElementById('hub').style.display = 'flex';
+  document.getElementById('exercise-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'none';
+
+  const grid = document.getElementById('module-grid');
+  grid.innerHTML = '';
+
+  let totalQ = 0, totalAnswered = 0;
+  MODULES.forEach(m => {
+    const s = state.scores[m.id] || { correct: 0, total: 0 };
+    const pool = QUESTIONS[m.id] || [];
+    totalQ += pool.length;
+    totalAnswered += s.total;
+    const pct = pool.length ? Math.min(100, Math.round(s.total / pool.length * 100)) : 0;
+    const accuracy = s.total ? Math.round(s.correct / s.total * 100) : null;
+    const level = getLevelForModule(m.id);
+
+    const card = document.createElement('div');
+    card.className = 'module-card';
+    card.style.borderTop = `3px solid ${m.color}`;
+    card.innerHTML = `
+      <span class="level-badge badge-${level.cls}">${level.label}</span>
+      <div class="icon">${m.icon}</div>
+      <h2>${m.title}</h2>
+      <p>${m.desc}</p>
+      <div class="card-progress">
+        <span>${s.total > 0 ? `${s.total} tentatives · ${accuracy}% réussite` : 'Pas encore commencé'}</span>
+        <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;background:${m.color}"></div></div>
+      </div>`;
+    card.onclick = () => startModule(m.id);
+    grid.appendChild(card);
+  });
+
+  const pct = totalQ ? Math.min(100, Math.round(totalAnswered / totalQ * 100)) : 0;
+  document.getElementById('global-bar').style.width = pct + '%';
+  document.getElementById('global-pct').textContent = pct + '%';
+}
+
+function getLevelForModule(id) {
+  const s = state.scores[id];
+  if (!s || s.total < 3) return { label: 'Débutant', cls: 'easy' };
+  const acc = s.correct / s.total;
+  if (acc >= 0.8) return { label: 'Maîtrisé', cls: 'hard' };
+  if (acc >= 0.5) return { label: 'En cours', cls: 'medium' };
+  return { label: 'À revoir', cls: 'easy' };
+}
+
+// ══════════════════════════════════════════════════════════════
+// SESSION
+// ══════════════════════════════════════════════════════════════
+function startModule(id) {
+  const pool = [...(QUESTIONS[id] || [])];
+  const s = state.scores[id] || { correct: 0, total: 0, wrongTopics: [] };
+  const acc = s.total ? s.correct / s.total : 0;
+
+  // Adaptive: prioritise questions on weak topics or harder ones if doing well
+  let adaptive = pool;
+  if (s.wrongTopics && s.wrongTopics.length) {
+    const weak = pool.filter(q => s.wrongTopics.includes(q.topic));
+    const rest = pool.filter(q => !s.wrongTopics.includes(q.topic));
+    adaptive = [...weak, ...rest];
+  }
+  if (acc >= 0.75) {
+    adaptive.sort((a, b) => b.diff - a.diff); // harder first
+  }
+
+  // Take up to 8 questions
+  const selected = adaptive.slice(0, 8);
+  shuffle(selected);
+
+  session = {
+    moduleId: id,
+    questions: selected,
+    idx: 0,
+    correct: 0,
+    wrongTopics: [],
+    answered: false,
+  };
+
+  document.getElementById('hub').style.display = 'none';
+  document.getElementById('exercise-screen').style.display = 'flex';
+  document.getElementById('exercise-screen').style.flexDirection = 'column';
+  document.getElementById('ex-title').textContent = MODULES.find(m => m.id === id)?.title || id;
+
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (session.idx >= session.questions.length) { showResults(); return; }
+  const q = session.questions[session.idx];
+  session.answered = false;
+  updateStreak();
+
+  const wrap = document.getElementById('question-wrap');
+  const n = session.idx + 1;
+  const total = session.questions.length;
+
+  let html = `
+    <div class="q-type-label">${typeLabel(q.type)}</div>
+    <div class="q-number">Question ${n} / ${total}</div>
+    <div class="q-text">${q.q}</div>
+  `;
+
+  if (q.type === 'mcq') {
+    html += `<div class="options-list" id="options">`;
+    q.options.forEach((opt, i) => {
+      html += `<button class="option-btn" onclick="answerMCQ(${i})">${opt}</button>`;
+    });
+    html += `</div>`;
+  } else if (q.type === 'tf') {
+    html += `<div class="tf-wrap">
+      <button class="tf-btn vrai" onclick="answerTF(true)">✅ Vrai</button>
+      <button class="tf-btn faux" onclick="answerTF(false)">❌ Faux</button>
+    </div>`;
+  } else if (q.type === 'matching') {
+    html += renderMatching(q);
+  } else if (q.type === 'fill') {
+    html += renderFill(q);
+  }
+
+  html += `<div class="feedback-box" id="feedback"></div>`;
+  html += `<button class="next-btn" id="next-btn" onclick="nextQuestion()">${session.idx + 1 < session.questions.length ? 'Question suivante →' : 'Voir le bilan →'}</button>`;
+
+  wrap.innerHTML = html;
+
+  if (q.type === 'matching') initMatching(q);
+}
+
+function typeLabel(t) {
+  return { mcq: '🔵 QCM', tf: '⚡ Vrai ou Faux', matching: '🔗 Associer', fill: '✏️ Compléter' }[t] || t;
+}
+
+// ── MCQ ──
+function answerMCQ(idx) {
+  if (session.answered) return;
+  session.answered = true;
+  const q = session.questions[session.idx];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+  btns[idx].classList.add(idx === q.answer ? 'correct' : 'wrong');
+  if (idx !== q.answer) btns[q.answer].classList.add('correct');
+  const ok = idx === q.answer;
+  recordAnswer(ok, q.topic);
+  showFeedback(ok, q.explanation);
+}
+
+// ── TRUE/FALSE ──
+function answerTF(val) {
+  if (session.answered) return;
+  session.answered = true;
+  const q = session.questions[session.idx];
+  const btns = document.querySelectorAll('.tf-btn');
+  btns.forEach(b => b.disabled = true);
+  const ok = val === q.answer;
+  btns[0].classList.add(val === true ? (ok ? 'correct' : 'wrong') : (q.answer === true ? 'correct' : ''));
+  btns[1].classList.add(val === false ? (ok ? 'correct' : 'wrong') : (q.answer === false ? 'correct' : ''));
+  recordAnswer(ok, q.topic);
+  showFeedback(ok, q.explanation);
+}
+
+// ── MATCHING ──
+let matchState = { selectedLeft: null, selectedRight: null, matched: new Set() };
+
+function renderMatching(q) {
+  let left = q.pairs.map((p, i) => `<div class="match-item left-item" data-idx="${i}" id="ml${i}" onclick="selectLeft(${i})">${p.left}</div>`).join('');
+  let rightIdxs = q.pairs.map((_, i) => i);
+  shuffle(rightIdxs);
+  let right = rightIdxs.map(i => `<div class="match-item right-item" data-idx="${i}" id="mr${i}" onclick="selectRight(${i})">${q.pairs[i].right}</div>`).join('');
+  return `<div class="match-wrap"><div class="match-col">${left}</div><div class="match-col">${right}</div></div>`;
+}
+
+function initMatching() { matchState = { selectedLeft: null, selectedRight: null, matched: new Set(), errors: 0 }; }
+
+function selectLeft(idx) {
+  if (matchState.matched.has('L'+idx)) return;
+  document.querySelectorAll('.left-item').forEach(el => el.classList.remove('selected'));
+  matchState.selectedLeft = idx;
+  document.getElementById('ml'+idx).classList.add('selected');
+  tryMatch();
+}
+function selectRight(idx) {
+  if (matchState.matched.has('R'+idx)) return;
+  document.querySelectorAll('.right-item').forEach(el => el.classList.remove('selected'));
+  matchState.selectedRight = idx;
+  document.getElementById('mr'+idx).classList.add('selected');
+  tryMatch();
+}
+function tryMatch() {
+  if (matchState.selectedLeft === null || matchState.selectedRight === null) return;
+  const l = matchState.selectedLeft, r = matchState.selectedRight;
+  const ok = l === r;
+  const lel = document.getElementById('ml'+l), rel = document.getElementById('mr'+r);
+  lel.classList.remove('selected'); rel.classList.remove('selected');
+  if (ok) {
+    lel.classList.add('matched-ok'); rel.classList.add('matched-ok');
+    matchState.matched.add('L'+l); matchState.matched.add('R'+r);
+    if (matchState.matched.size === session.questions[session.idx].pairs.length * 2) {
+      const perfect = matchState.errors === 0;
+      recordAnswer(perfect, session.questions[session.idx].topic);
+      showFeedback(perfect, perfect ? 'Toutes les associations sont correctes !' : 'Quelques erreurs, mais tu as complété toutes les associations.');
+      session.answered = true;
+    }
+  } else {
+    lel.classList.add('matched-fail'); rel.classList.add('matched-fail');
+    matchState.errors = (matchState.errors || 0) + 1;
+    setTimeout(() => { lel.classList.remove('matched-fail'); rel.classList.remove('matched-fail'); }, 600);
+  }
+  matchState.selectedLeft = null; matchState.selectedRight = null;
+}
+
+// ── FILL BLANK ──
+function renderFill(q) {
+  return `<div class="blank-sentence">
+    ${q.q.replace(/___+/g, `<input class="blank-input" id="blank0" placeholder="votre réponse" />`)}
+  </div>
+  <button class="option-btn" onclick="checkFill()" style="max-width:200px">Vérifier</button>`;
+}
+
+function checkFill() {
+  if (session.answered) return;
+  session.answered = true;
+  const q = session.questions[session.idx];
+  const inp = document.getElementById('blank0');
+  if (!inp) return;
+  inp.disabled = true;
+  const val = inp.value.trim().toLowerCase();
+  const ok = q.blanks.some(b => val.includes(b.toLowerCase()) || b.toLowerCase().includes(val));
+  inp.classList.add(ok ? 'correct-input' : 'wrong-input');
+  if (!ok) {
+    inp.value = q.blanks[0];
+    inp.classList.add('correct-input');
+    inp.style.width = '220px';
+  }
+  recordAnswer(ok, q.topic);
+  showFeedback(ok, q.explanation);
+}
+
+// ── FEEDBACK & NEXT ──
+function showFeedback(ok, explanation) {
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback-box ${ok ? 'correct' : 'incorrect'}`;
+  fb.style.display = 'block';
+  if (ok) {
+    const praises = ['Excellent !', 'Parfait !', 'Très bien !', 'Bonne réponse !', 'C\'est ça !'];
+    fb.innerHTML = `<div class="fb-title">✅ ${praises[Math.floor(Math.random()*praises.length)]}</div><div class="explanation">${explanation}</div>`;
+  } else {
+    fb.innerHTML = `<div class="fb-title">📚 À retenir</div><div class="explanation">${explanation}</div>`;
+  }
+  document.getElementById('next-btn').style.display = 'inline-block';
+  updateStreak();
+}
+
+function recordAnswer(ok, topic) {
+  if (!state.scores[session.moduleId]) state.scores[session.moduleId] = { correct: 0, total: 0, wrongTopics: [] };
+  const s = state.scores[session.moduleId];
+  s.total++;
+  if (ok) {
+    session.correct++;
+    state.streak++;
+    s.correct++;
+    s.wrongTopics = s.wrongTopics.filter(t => t !== topic);
+  } else {
+    state.streak = 0;
+    session.wrongTopics.push(topic);
+    if (!s.wrongTopics.includes(topic)) s.wrongTopics.push(topic);
+  }
+  state.totalAnswered++;
+  saveState();
+}
+
+function nextQuestion() {
+  session.idx++;
+  renderQuestion();
+}
+
+function updateStreak() {
+  const el = document.getElementById('streak-display');
+  if (state.streak >= 3) el.textContent = `🔥 ${state.streak} en série`;
+  else el.textContent = '';
+}
+
+// ══════════════════════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════════════════════
+function showResults() {
+  document.getElementById('exercise-screen').style.display = 'none';
+  const rs = document.getElementById('results-screen');
+  rs.style.display = 'flex';
+
+  const total = session.questions.length;
+  const correct = session.correct;
+  const pct = Math.round(correct / total * 100);
+  const modScore = state.scores[session.moduleId];
+  const globalAcc = modScore.total ? Math.round(modScore.correct / modScore.total * 100) : pct;
+
+  // Icon & message — no ego grading, only growth framing
+  let icon, title, sub;
+  if (pct === 100) {
+    icon = '🧠'; title = 'Maîtrise totale sur cette session !';
+    sub = `Tu as répondu correctement à toutes les questions. Essaie un module plus difficile ou reviens plus tard pour consolider la mémoire à long terme.`;
+  } else if (pct >= 70) {
+    icon = '📈'; title = 'Bonne base, continuons à renforcer !';
+    sub = `${correct}/${total} bonnes réponses. Les erreurs sont identifiées ci-dessous — c\'est exactement ce qu\'il faut retravailler. Tu progresses.`;
+  } else if (pct >= 40) {
+    icon = '🔬'; title = 'Des lacunes à combler — c\'est normal !';
+    sub = `${correct}/${total} bonnes réponses. Ce cours est dense. Rejoue le module en ciblant les points faibles identifiés, la répétition espacée est clé.`;
+  } else {
+    icon = '🌱'; title = 'Phase d\'apprentissage active';
+    sub = `${correct}/${total} bonnes réponses. Tu es encore en phase d\'acquisition. Relis d\'abord le cours sur ces points, puis reviens t\'entraîner.`;
+  }
+
+  document.getElementById('res-icon').textContent = icon;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-sub').textContent = sub;
+
+  document.getElementById('res-stats').innerHTML = `
+    <div class="stat-chip"><div class="val" style="color:var(--accent2)">${correct}/${total}</div><div class="lbl">Cette session</div></div>
+    <div class="stat-chip"><div class="val" style="color:var(--accent)">${globalAcc}%</div><div class="lbl">Précision module</div></div>
+    <div class="stat-chip"><div class="val" style="color:var(--accent3)">${state.streak}</div><div class="lbl">Série actuelle 🔥</div></div>
+  `;
+
+  const weakEl = document.getElementById('res-weak');
+  const weakList = document.getElementById('res-weak-list');
+  const weak = [...new Set(session.wrongTopics)];
+  if (weak.length) {
+    weakEl.style.display = 'block';
+    weakList.innerHTML = weak.map(t => `<div class="weak-point-item">📌 ${t.charAt(0).toUpperCase() + t.slice(1)}</div>`).join('');
+  } else {
+    weakEl.style.display = 'none';
+  }
+
+  document.getElementById('res-actions').innerHTML = `
+    <button class="btn-primary" onclick="startModule('${session.moduleId}')">🔄 Rejouer ce module</button>
+    <button class="btn-outline" onclick="goHub()">← Retour au Hub</button>
+  `;
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAV
+// ══════════════════════════════════════════════════════════════
+function goHub() {
+  document.getElementById('exercise-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'none';
+  renderHub();
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+renderHub();
+</script>
+</body>
+</html>
